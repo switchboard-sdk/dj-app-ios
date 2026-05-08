@@ -6,7 +6,7 @@
 //
 
 import UIKit
-//import SwitchboardSDK
+import SwitchboardSDK
 import SwitchboardSuperpowered
 
 @main

@@ -9,156 +9,129 @@ import SwitchboardSDK
 import SwitchboardSuperpowered
 
 class MainAudioSystem {
-    let audioGraph = SBAudioGraph()
-    let audioPlayerNodeAWithMasterControl = SBAdvancedAudioPlayerNode()
-    let audioPlayerNodeB = SBAdvancedAudioPlayerNode()
-    let gainNodeA = SBGainNode()
-    let gainNodeB = SBGainNode()
-    let compressorNodeA = SBCompressorNode()
-    let compressorNodeB = SBCompressorNode()
-    let flangerNodeA = SBFlangerNode()
-    let flangerNodeB = SBFlangerNode()
-    let reverbNodeA = SBReverbNode()
-    let reverbNodeB = SBReverbNode()
-    let filterNodeA = SBFilterNode()
-    let filterNodeB = SBFilterNode()
-    let mixerNode = SBMixerNode()
-    let audioEngine = SBAudioEngine()
+    private var engineID: String!
 
     init() {
-        audioGraph.addNode(audioPlayerNodeAWithMasterControl)
-        audioGraph.addNode(audioPlayerNodeB)
-        audioGraph.addNode(mixerNode)
-        audioGraph.addNode(gainNodeA)
-        audioGraph.addNode(gainNodeB)
-        audioGraph.addNode(compressorNodeA)
-        audioGraph.addNode(compressorNodeB)
-        audioGraph.addNode(flangerNodeA)
-        audioGraph.addNode(flangerNodeB)
-        audioGraph.addNode(reverbNodeA)
-        audioGraph.addNode(reverbNodeB)
-        audioGraph.addNode(filterNodeA)
-        audioGraph.addNode(filterNodeB)
+        guard let path = Bundle.main.path(forResource: "AudioGraph", ofType: "json"),
+              let json = try? String(contentsOfFile: path),
+              let data = json.data(using: .utf8),
+              let config = try? JSONSerialization.jsonObject(with: data) as? [String: Any]
+        else { fatalError("AudioGraph.json missing or invalid") }
 
-        audioGraph.connect(audioPlayerNodeAWithMasterControl, to: gainNodeA)
-        audioGraph.connect(gainNodeA, to: compressorNodeA)
-        audioGraph.connect(compressorNodeA, to: flangerNodeA)
-        audioGraph.connect(flangerNodeA, to: reverbNodeA)
-        audioGraph.connect(reverbNodeA, to: filterNodeA)
-        audioGraph.connect(filterNodeA, to: mixerNode)
-        audioGraph.connect(audioPlayerNodeB, to: gainNodeB)
-        audioGraph.connect(gainNodeB, to: compressorNodeB)
-        audioGraph.connect(compressorNodeB, to: flangerNodeB)
-        audioGraph.connect(flangerNodeB, to: reverbNodeB)
-        audioGraph.connect(reverbNodeB, to: filterNodeB)
-        audioGraph.connect(filterNodeB, to: mixerNode)
-        audioGraph.connect(mixerNode, to: audioGraph.outputNode)
-        
-        audioPlayerNodeAWithMasterControl.isLoopingEnabled = true
-        audioPlayerNodeB.isLoopingEnabled = true
-        audioPlayerNodeAWithMasterControl.setNodeToSyncWith(audioPlayerNodeB)
-        
-        audioEngine.start(audioGraph)
+        let result = Switchboard.createEngine(withConfig: config)
+        engineID = result.value! as String
+
+        Switchboard.setValue("playerA", property: "isLoopingEnabled", value: true)
+        Switchboard.setValue("playerB", property: "isLoopingEnabled", value: true)
+        Switchboard.callAction(withObjectID: "playerA", actionName: "setNodeToSyncWith",
+                               params: ["nodeID": "playerB"])
+
+        Switchboard.callAction(withObjectID: engineID, actionName: "start", params: nil)
     }
-    
+
     func start() {
-        audioEngine.start(audioGraph)
+        Switchboard.callAction(withObjectID: engineID, actionName: "start", params: nil)
     }
 
     func stop() {
-        audioEngine.stop()
+        Switchboard.callAction(withObjectID: engineID, actionName: "stop", params: nil)
     }
-    
+
     func pausePlayback() {
-        audioGraph.stop()
-        audioPlayerNodeAWithMasterControl.pause()
-        audioPlayerNodeB.pause()
+        Switchboard.callAction(withObjectID: engineID, actionName: "stop", params: nil)
+        Switchboard.callAction(withObjectID: "playerA", actionName: "pause", params: nil)
+        Switchboard.callAction(withObjectID: "playerB", actionName: "pause", params: nil)
     }
 
     func startPlayback() {
-        if audioPlayerNodeAWithMasterControl.isMaster {
-            audioPlayerNodeAWithMasterControl.play()
-            audioPlayerNodeB.playSynchronized()
+        let isMasterA = Switchboard.getValue("playerA", property: "isMaster") as? Bool ?? true
+        if isMasterA {
+            Switchboard.callAction(withObjectID: "playerA", actionName: "play", params: nil)
+            Switchboard.callAction(withObjectID: "playerB", actionName: "playSynchronized", params: nil)
         } else {
-            audioPlayerNodeAWithMasterControl.playSynchronized()
-            audioPlayerNodeB.play()
+            Switchboard.callAction(withObjectID: "playerA", actionName: "playSynchronized", params: nil)
+            Switchboard.callAction(withObjectID: "playerB", actionName: "play", params: nil)
         }
-
-        audioGraph.start()
+        Switchboard.callAction(withObjectID: engineID, actionName: "start", params: nil)
     }
 
     func loadA(path: String) {
-        audioPlayerNodeAWithMasterControl.load(path)
+        Switchboard.callAction(withObjectID: "playerA", actionName: "load", params: ["path": path])
     }
 
     func loadB(path: String) {
-        audioPlayerNodeB.load(path)
+        Switchboard.callAction(withObjectID: "playerB", actionName: "load", params: ["path": path])
     }
-    
+
     func setBeatGridInformationA(originalBPM: Double, firstBeatMs: Double) {
-        audioPlayerNodeAWithMasterControl.setBeatGridInformationWithOriginalBPM(originalBPM, firstBeatMs: firstBeatMs)
+        Switchboard.callAction(withObjectID: "playerA", actionName: "setBeatGridInformation",
+                               params: ["originalBPM": originalBPM, "firstBeatMs": firstBeatMs])
     }
-    
+
     func setBeatGridInformationB(originalBPM: Double, firstBeatMs: Double) {
-        audioPlayerNodeB.setBeatGridInformationWithOriginalBPM(originalBPM, firstBeatMs: firstBeatMs)
+        Switchboard.callAction(withObjectID: "playerB", actionName: "setBeatGridInformation",
+                               params: ["originalBPM": originalBPM, "firstBeatMs": firstBeatMs])
     }
-    
+
     func isPlaying() -> Bool {
-        return audioPlayerNodeAWithMasterControl.isPlaying || audioPlayerNodeB.isPlaying
+        let a = Switchboard.getValue("playerA", property: "isPlaying") as? Bool ?? false
+        let b = Switchboard.getValue("playerB", property: "isPlaying") as? Bool ?? false
+        return a || b
     }
-    
+
     func setCrossfader(value: Float, volumeA: Float, volumeB: Float) {
-        gainNodeA.gain = volumeA * cosf(Float.pi / 2 * value)
-        gainNodeB.gain = volumeB * cosf(Float.pi / 2 * (1 - value))
-        
-        audioPlayerNodeAWithMasterControl.isMaster = value <= 0.5
+        let gainA = volumeA * cosf(Float.pi / 2 * value)
+        let gainB = volumeB * cosf(Float.pi / 2 * (1 - value))
+        Switchboard.setValue("gainA", property: "gain", value: gainA)
+        Switchboard.setValue("gainB", property: "gain", value: gainB)
+        Switchboard.setValue("playerA", property: "isMaster", value: value <= 0.5)
     }
-    
+
     func setPlaybackRateA(rate: Float) {
-        audioPlayerNodeAWithMasterControl.playbackRate = Double(rate)
+        Switchboard.setValue("playerA", property: "playbackRate", value: Double(rate))
     }
-    
+
     func setPlaybackRateB(rate: Float) {
-        audioPlayerNodeB.playbackRate = Double(rate)
+        Switchboard.setValue("playerB", property: "playbackRate", value: Double(rate))
     }
-    
+
     func setVolumeA(volume: Float) {
-        gainNodeA.gain = volume
+        Switchboard.setValue("gainA", property: "gain", value: volume)
     }
-    
+
     func setVolumeB(volume: Float) {
-        gainNodeB.gain = volume
+        Switchboard.setValue("gainB", property: "gain", value: volume)
     }
-    
+
     func enableFilterA(enable: Bool) {
-        filterNodeA.isEnabled = enable
+        Switchboard.setValue("filterA", property: "isEnabled", value: enable)
     }
-    
+
     func enableFlangerA(enable: Bool) {
-        flangerNodeA.isEnabled = enable
+        Switchboard.setValue("flangerA", property: "isEnabled", value: enable)
     }
-    
+
     func enableCompressorA(enable: Bool) {
-        compressorNodeA.isEnabled = enable
+        Switchboard.setValue("compressorA", property: "isEnabled", value: enable)
     }
-    
+
     func enableReverbA(enable: Bool) {
-        reverbNodeA.isEnabled = enable
+        Switchboard.setValue("reverbA", property: "isEnabled", value: enable)
     }
-    
+
     func enableFilterB(enable: Bool) {
-        filterNodeB.isEnabled = enable
+        Switchboard.setValue("filterB", property: "isEnabled", value: enable)
     }
-    
+
     func enableFlangerB(enable: Bool) {
-        flangerNodeB.isEnabled = enable
+        Switchboard.setValue("flangerB", property: "isEnabled", value: enable)
     }
-    
+
     func enableCompressorB(enable: Bool) {
-        compressorNodeB.isEnabled = enable
+        Switchboard.setValue("compressorB", property: "isEnabled", value: enable)
     }
-    
+
     func enableReverbB(enable: Bool) {
-        reverbNodeB.isEnabled = enable
+        Switchboard.setValue("reverbB", property: "isEnabled", value: enable)
     }
 }
