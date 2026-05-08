@@ -6,8 +6,8 @@
       "nodes": [
         { "id": "playerA", "type": "Superpowered.AdvancedAudioPlayer" },
         { "id": "playerB", "type": "Superpowered.AdvancedAudioPlayer" },
-        { "id": "gainA",       "type": "GainNode" },
-        { "id": "gainB",       "type": "GainNode" },
+        { "id": "gainA",       "type": "Gain" },
+        { "id": "gainB",       "type": "Gain" },
         { "id": "compressorA", "type": "Superpowered.Compressor" },
         { "id": "compressorB", "type": "Superpowered.Compressor" },
         { "id": "flangerA",    "type": "Superpowered.Flanger" },

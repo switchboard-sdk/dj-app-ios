@@ -13,8 +13,15 @@ import SwitchboardSuperpowered
 class AppDelegate: UIResponder, UIApplicationDelegate {
 
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
-        SBSwitchboardSDK.initialize(withAppID: Config.clientID, appSecret: Config.clientSecret)
-        SBSuperpoweredExtension.initialize(withLicenseKey: Config.superpoweredLicenseKey)
+        SBSuperpoweredExtension.loadExtension()
+        let initConfig: [String: Any] = [
+            "appID": Config.clientID,
+            "appSecret": Config.clientSecret,
+            "extensions": [
+                "Superpowered": ["superpoweredLicenseKey": Config.superpoweredLicenseKey],
+            ],
+        ]
+        Switchboard.initialize(withConfig: initConfig)
         return true
     }
 

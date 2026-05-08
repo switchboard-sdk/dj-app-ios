@@ -28,24 +28,24 @@ class ViewController: UIViewController {
     
     override func viewDidLoad() {
         super.viewDidLoad()
-        playbackRateSliderA.value = Float(audioSystem.audioPlayerNodeAWithMasterControl.playbackRate)
-        volumeSliderA.value = audioSystem.gainNodeA.gain
+        playbackRateSliderA.value = Float(audioSystem.playbackRateA)
+        volumeSliderA.value = audioSystem.volumeA
+
+        playbackRateSliderB.value = Float(audioSystem.playbackRateB)
+        volumeSliderB.value = audioSystem.volumeB
+
+        compressorASwitch.isOn = audioSystem.isCompressorAEnabled
+        reverbASwitch.isOn = audioSystem.isReverbAEnabled
+        flangerASwitch.isOn = audioSystem.isFlangerAEnabled
+        filterASwitch.isOn = audioSystem.isFilterAEnabled
+
+        compressorBSwitch.isOn = audioSystem.isCompressorBEnabled
+        reverbBSwitch.isOn = audioSystem.isReverbBEnabled
+        flangerBSwitch.isOn = audioSystem.isFlangerBEnabled
+        filterBSwitch.isOn = audioSystem.isFilterBEnabled
         
-        playbackRateSliderB.value = Float(audioSystem.audioPlayerNodeB.playbackRate)
-        volumeSliderB.value = audioSystem.gainNodeB.gain
-        
-        compressorASwitch.isOn = audioSystem.compressorNodeA.isEnabled
-        reverbASwitch.isOn = audioSystem.reverbNodeA.isEnabled
-        flangerASwitch.isOn = audioSystem.flangerNodeA.isEnabled
-        filterASwitch.isOn = audioSystem.filterNodeA.isEnabled
-        
-        compressorBSwitch.isOn = audioSystem.compressorNodeB.isEnabled
-        reverbBSwitch.isOn = audioSystem.reverbNodeB.isEnabled
-        flangerBSwitch.isOn = audioSystem.flangerNodeB.isEnabled
-        filterBSwitch.isOn = audioSystem.filterNodeB.isEnabled
-        
-        audioSystem.loadA(path: Bundle.main.url(forResource: "lycka", withExtension: "mp3")!.absoluteString)
-        audioSystem.loadB(path: Bundle.main.url(forResource: "nuyorica", withExtension: "m4a")!.absoluteString)
+        audioSystem.loadA(path: Bundle.main.url(forResource: "lycka", withExtension: "mp3")!.path)
+        audioSystem.loadB(path: Bundle.main.url(forResource: "nuyorica", withExtension: "m4a")!.path)
         
         audioSystem.setBeatGridInformationA(originalBPM: 126, firstBeatMs: 353)
         audioSystem.setBeatGridInformationB(originalBPM: 123, firstBeatMs: 40)
