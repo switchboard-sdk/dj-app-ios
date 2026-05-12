@@ -20,6 +20,7 @@
 		A19337312AAF497600F49633 /* Config.swift in Sources */ = {isa = PBXBuildFile; fileRef = A19337302AAF497600F49633 /* Config.swift */; };
 		A19A182C2AB0622200B542F5 /* nuyorica.m4a in Resources */ = {isa = PBXBuildFile; fileRef = A19A182A2AB0622100B542F5 /* nuyorica.m4a */; };
 		A19A182D2AB0622200B542F5 /* lycka.mp3 in Resources */ = {isa = PBXBuildFile; fileRef = A19A182B2AB0622200B542F5 /* lycka.mp3 */; };
+		CC000002CC000002CC000002 /* AudioGraph.json in Resources */ = {isa = PBXBuildFile; fileRef = CC000001CC000001CC000001 /* AudioGraph.json */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -47,6 +48,7 @@
 		A19337302AAF497600F49633 /* Config.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Config.swift; sourceTree = "<group>"; };
 		A19A182A2AB0622100B542F5 /* nuyorica.m4a */ = {isa = PBXFileReference; lastKnownFileType = file; path = nuyorica.m4a; sourceTree = "<group>"; };
 		A19A182B2AB0622200B542F5 /* lycka.mp3 */ = {isa = PBXFileReference; lastKnownFileType = audio.mp3; path = lycka.mp3; sourceTree = "<group>"; };
+		CC000001CC000001CC000001 /* AudioGraph.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = AudioGraph.json; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -108,6 +110,7 @@
 				A19337252AAF3F5E00F49633 /* Info.plist */,
 				A19337302AAF497600F49633 /* Config.swift */,
 				A128C3D52AAF5D0000AD99B5 /* MainAudioSystem.swift */,
+				CC000001CC000001CC000001 /* AudioGraph.json */,
 			);
 			path = DJApp;
 			sourceTree = "<group>";
@@ -221,6 +224,7 @@
 				A19A182D2AB0622200B542F5 /* lycka.mp3 in Resources */,
 				A19A182C2AB0622200B542F5 /* nuyorica.m4a in Resources */,
 				A193371F2AAF3F5C00F49633 /* Main.storyboard in Resources */,
+				CC000002CC000002CC000002 /* AudioGraph.json in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -528,7 +532,7 @@
 			repositoryURL = "https://github.com/switchboard-sdk/switchboard-sdk-ios";
 			requirement = {
 				kind = exactVersion;
-				version = 2.2.0;
+				version = 3.2.2;
 			};
 		};
 /* End XCRemoteSwiftPackageReference section */
